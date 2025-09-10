@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>後宮小遊戲 — 淡粉宮闕</title>
+<style>
+  /* 風格設定：淡粉背景、淺紅按鍵、普通楷體、文字白色 */
+  :root {
+    --bg:#ffeef3; /* 淡粉 */
+    --btn:#ffb6c1; /* 淺紅 */
+    --accent:#ff8da0;
+    --white:#ffffff;
+    --glass: rgba(255,255,255,0.08);
+  }
+  html,body {
+    height: 100%;
+    margin: 0;
+    font-family: "KaiTi","楷体","STKaiti",serif;
+    background: linear-gradient(180deg,var(--bg),#fff7fb);
+    color: #3b1b2b; /* 將文字顏色改為深粉色，與背景更搭 */
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 18px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: #cc5c5c;
+  }
+  .panel {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .left {
+    flex: 1;
+    min-width: 320px;
+  }
+  .right {
+    width: 360px;
+    min-width: 300px;
+  }
+  .card {
+    background: var(--glass);
+    padding: 12px;
+    border-radius: 10px;
+    backdrop-filter: blur(3px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  label {
+    display: block;
+    margin: 6px 0 4px;
+    font-size: 13px;
+    opacity: 0.95;
+  }
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #3b1b2b;
+    outline: 1px solid rgba(0,0,0,0.1);
+  }
+  button {
+    background: var(--btn);
+    border: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--white);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+  }
+  .small {
+    font-size: 13px;
+    opacity: 0.95;
+  }
+  .stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    text-align: center;
+  }
+  .stat b {
+    display: block;
+    font-size: 18px;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .log {
+    height: 200px;
+    overflow: auto;
+    padding: 8px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--white);
+  }
+  .npc-list {
+    max-height: 200px;
+    overflow: auto;
+    margin-top: 8px;
+  }
+  .npc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+    margin-bottom: 6px;
+  }
+  .inventory {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+  }
+  .timebar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .meter {
+    height: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .meter > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg,#ffd6e3,#ff9fb9);
+  }
+  .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  footer {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .music-list {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mute {
+    opacity: 0.7;
+  }
+  /* small screens */
+  @media (max-width:900px){
+    .right {
+      width: 100%;
+    }
+  }
+  .children-list {
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+  .child-row {
+    padding: 6px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+  .modal-btn-group {
+    text-align: right;
+    margin-top: 8px;
+  }
+  .hidden {
+    display: none;
+  }
+  .profile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #playerChronicle, #npcChatLog {
+    max-height: 300px;
+    overflow-y: auto;
+    background: rgba(0,0,0,0.05);
+    padding: 8px;
+    border-radius: 6px;
+  }
+  #npcChatLog p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>淡粉宮闕 · 後宮小遊戲</h1>
+    <div class="small">身份：妃子（使用者） — 全景古風小遊戲</div>
+  </header>
+
+  <div class="panel">
+    <div class="left card">
+      <div class="timebar">
+        <div>
+          <div><strong id="yearLabel">元年 一月 上旬</strong></div>
+          <div class="small" id="seasonLabel">春季</div>
+          <div class="small" id="timeOfDay">清晨</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="small">行動點</div>
+          <div class="meter" style="width:140px;"><i id="apBar" style="width:100%"></i></div>
+          <div class="small" id="apLabel">5 / 5</div>
+        </div>
+      </div>
+
+      <hr style="border:none;height:8px;opacity:0.03"/>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="small">姓名</div>
+          <b id="playerName">尚未設定</b>
+          <div style="margin-top:6px;"><button id="openProfileEditor">修改妃子資料</button></div>
+        </div>
+        <div class="stat">
+          <div class="small">容貌</div><b id="attrBeauty">500</b>
+          <div class="small">上限1000</div>
+        </div>
+        <div class="stat">
+          <div class="small">體質</div><b id="attrHealth">500</b>
+          <div class="small">上限1000</div>
+        </div>
+        <div class="stat">
+          <div class="small">才藝</div><b id="attrTalent">500</b>
+          <div class="small">上限1000</div>
+        </div>
+        <div class="stat">
+          <div class="small">心情</div><b id="attrMood">500</b>
+          <div class="small">上限1000</div>
+        </div>
+        <div class="stat">
+          <div class="small">寵愛值</div><b id="favor">50</b>
+          <div class="small">上限100</div>
+        </div>
+        <div class="stat">
+          <div class="small">聲望</div><b id="prestige">6000</b>
+          <div class="small" id="rankLabel">身分：妃</div>
+        </div>
+        <div class="stat">
+          <div class="small">銀兩</div><b id="moneyLabel">0</b>
+          <div class="small">可在六尚局消費</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="actions">
+          <button onclick="doAction('garden')">閒逛御花園</button>
+          <button onclick="doAction('visit')">拜訪人物</button>
+          <button onclick="doAction('music')">太樂坊練琴</button>
+          <button onclick="doAction('shop')">六尚局購物</button>
+          <button onclick="doAction('greetEmperor')">向皇上請安</button>
+          <button id="bedchamberBtn" onclick="doAction('bedchamber')">夜間休息</button>
+          <button onclick="openInventory()">查看背包</button>
+          <button onclick="dailySign()">每日簽到</button>
+          <button onclick="advanceTime(1)">過一旬</button>
+          <button onclick="openPlayerChronicle()">查看我的記事</button>
+        </div>
+        <div style="margin-top:8px;" class="small">（所有行動會消耗 1 行動點。每日時序將自動前進。）</div>
+      </div>
+
+      <hr style="border:none;height:8px;opacity:0.03"/>
+
+      <div>
+        <div class="small">宮中日誌</div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>宮中人物</strong><div class="small">可拜訪、贈禮、聊天</div></div>
+          <div><button onclick="showNPCs()">刷新</button></div>
+        </div>
+        <div class="npc-list" id="npcList"></div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>我的子女</strong></div>
+        </div>
+        <div class="children-list" id="childrenList"></div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>音樂播放</strong></div>
+          <div class="small"><button id="musicToggle">播放/暫停</button></div>
+        </div>
+        <div class="music-list" id="musicList"></div>
+        <audio id="bgm" loop></audio>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>遊戲控制</strong></div>
+          <div class="small"><button onclick="resetGame()">重置遊戲</button></div>
+        </div>
+        <div style="margin-top:6px" class="small">年份/時序會顯示於上方。遊戲會自動保存。</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>半溪明月，一枕清風。</footer>
+</div>
+
+<div id="modalRoot" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:9999">
+  <div style="width:92%;max-width:720px;background:linear-gradient(180deg,#fff0f6,#fff7fb);border-radius:12px;padding:14px;color:#3b1b2b;font-family:'KaiTi','楷体',serif">
+    <div id="modalContent"></div>
+    <div class="modal-btn-group"><button onclick="closeModal()">關閉</button></div>
+  </div>
+</div>
+
+<script>
+/* --- 遊戲資料結構與常量 --- */
+const GAME_KEY = 'hg_game_v3_mod';
+const SIGN_KEY = 'hg_sign_v3_mod';
+
+const EMPEROR_NAMES = ["玄凌", "玄清", "玄澤", "玄浩"];
+const FEMALE_NAMES = ["清妍", "含煙", "芷若", "琴心", "夢瑤", "素心", "芳菲", "怡然", "雪瑩", "紫嫣", "若兮", "碧雲", "曉蘭", "依依", "凝雪", "芊芊", "雅馨", "冰心", "靜語", "翠微", "婉儀", "芸香", "琬琰", "思柔", "采苓", "溫婉", "芷汐", "雨薇", "安然", "月華", "凝蝶", "瑾萱", "曉翠", "芳姿", "冰清", "玉珮", "霓裳", "雅琴", "秋水", "昕月", "舒雲", "錦瑟", "凌薇", "靜好", "芳華", "芊羽", "恬愉", "幽蘭", "含真", "碧落", "明嫣", "夢竹", "采薇", "琴瑤", "素衣", "清歡", "沁雪", "凝夢", "紫菱", "秋嫣", "婉清", "怡夢", "芷藍", "素月", "蕊珠", "瀟湘", "玉環", "宛凝", "昕瑤", "暖煙", "雪凝", "綺玉", "芳辰", "秋瑤", "冰藍", "靜嫻", "琇瑩", "紫霜", "雨霏", "錦雲", "夢璃", "清寧", "雅荷", "幽夢", "竹韻", "玉蓮", "芳蕙", "蘭心", "凝翠", "思卿", "柔婕", "琬歌", "含芳", "恬靜", "碧瑤", "錦瑤", "凝煙", "清影", "芸兒", "蘭若"];
+const MALE_NAMES = ["子衿", "逸塵", "浩然", "景澄", "文遠", "玉書", "宇涵", "清和", "宏朗", "仲青", "辰逸", "浩初", "修然", "宇文", "澄懷", "懷瑾", "亦安", "子墨", "瀟然", "博瀚", "靖昊", "景行", "浩川", "君澤", "泽遠", "天佑", "浩言", "風致", "文修", "志遠", "景淵", "明軒", "子淵", "弘道", "清越", "澄明", "景逸", "宇寧", "逸峰", "修文", "仲逸", "宏義", "君謙", "文柏", "景曜", "宇恆", "浩宸", "亦辰", "子謙", "清澈"];
+
+let game = {
+  year: 1, month:1, xun:0,
+  ap: 5, apMax: 5,
+  player:{
+    name:'妃子',
+    beauty:500, health:500, talent:500, mood:500,
+    favor:50, prestige:6000, money:0,
+    pregnant:false, pregnancyCountdown:null,
+    rank: '妃',
+    chronicle: [],
+    lastAllowanceMonth: -1
+  },
+  children:[],
+  inventory:{}, // items: {key:qty}
+  npcs:[],
+  log:[],
+  lastSignDate:null,
+  setupComplete: false,
+  usedNames: []
+};
+
+const rankMap = {
+  '皇后': { prestige: 9000, allowance: 1200 },
+  '皇貴妃': { prestige: 8500, allowance: 1000 },
+  '貴妃': { prestige: 7500, allowance: 800 },
+  '妃': { prestige: 6500, allowance: 600 },
+  '嬪': { prestige: 5500, allowance: 400 },
+  '貴人': { prestige: 4500, allowance: 300 },
+  '常在': { prestige: 3500, allowance: 200 },
+  '答應': { prestige: 2500, allowance: 150 },
+  '官女子': { prestige: 1500, allowance: 100 },
+  '宮女': { prestige: 0, allowance: 50}
+};
+
+
+/* --- 預設固定NPC --- */
+const presetNPCs = [
+  {id:'emperor', name:'皇上', category:'emperor', rank:10000, residence:'承乾宮', beauty:900, health:900, talent:900, mood:900, favor:0, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'empress', name:'皇后', category:'concubine', rank:9000, residence:'乾清宮', beauty:850, health:820, talent:750, mood:780, favor: 80, favorability:80, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'huangguifei', name:'皇貴妃', category:'concubine', rank:8500, residence:'滄波閣', beauty:760, health:700, talent:730, mood:720, favor: 60, favorability:40, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'guifei', name:'貴妃', category:'concubine', rank:7500, residence:'含煙院', beauty:780, health:680, talent:740, mood:700, favor: 70, favorability:50, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'fei', name:'妃', category:'concubine', rank:6500, residence:'含翠軒', beauty:720, health:660, talent:690, mood:670, favor: 50, favorability:60, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'pin', name:'嬪', category:'concubine', rank:5500, residence:'月華樓', beauty:680, health:640, talent:650, mood:640, favor: 30, favorability:30, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'guiren', name:'貴人', category:'concubine', rank:4500, residence:'綺雲閣', beauty:640, health:620, talent:630, mood:620, favor: 20, favorability:20, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'changzai', name:'常在', category:'concubine', rank:3500, residence:'暖香齋', beauty:600, health:600, talent:600, mood:600, favor: 15, favorability:10, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'daying', name:'答應', category:'concubine', rank:2500, residence:'翠蓉軒', beauty:560, health:580, talent:570, mood:580, favor: 10, favorability:5, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'guanzinu', name:'官女子', category:'concubine', rank:1500, residence:'宮女舍', beauty:520, health:540, talent:520, mood:540, favor: 5, favorability:0, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'taihou', name:'太后', category:'special', rank:10000, residence:'壽康宮', beauty:800, health:850, talent:950, mood:800, favorability:70, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'taiyi', name:'太醫·李診', category:'service', rank:2000, residence:'太醫院', beauty:200, health:900, talent:900, mood:700, favorability:75, pregnant:false, pregnancyCountdown:null, chronicle:[]},
+  {id:'gongnv', name:'宮女·小玉', category:'service', rank:1000, residence:'內務府', beauty:460, health:480, talent:460, mood:500, favorability:85, pregnant:false, pregnancyCountdown:null, chronicle:[]}
+];
+
+/* --- 物品定義與價格 --- */
+const itemDefs = {
+  'shiling_guoshu':{name:'時令水果',type:'food',desc:'當季鮮果，心情 +15',effect:{mood:15}, price: 50},
+  'dongpo_rou':{name:'東坡肉',type:'food',desc:'肥而不膩，體質 +25',effect:{health:25}, price: 80},
+  'heye_ji':{name:'荷葉雞',type:'food',desc:'清香四溢，心情 +10, 體質 +15',effect:{mood:10, health:15}, price: 90},
+  'jinlu_sha':{name:'金縷紗',type:'jewel',desc:'華貴織品，容貌 +30',effect:{beauty:30}, price: 300},
+  'shanhu_shouchuan':{name:'珊瑚手串',type:'jewel',desc:'色澤溫潤，容貌 +20',effect:{beauty:20}, price: 200},
+  'tianshan_xuelian':{name:'天山雪蓮',type:'herb',desc:'千年靈藥，體質 +50',effect:{health:50}, price: 500},
+  'small_gift':{name:'小巧贈禮',type:'gift',desc:'增加好感，心情+10',effect:{mood:10, favor:2}, price: 100},
+  'lotus_cake':{name:'蓮子糕', type:'food', desc:'清甜滋味，心情+10', effect:{mood:10}, price: 40},
+  'pearl_pin':{name:'珍珠釵', type:'jewel', desc:'典雅端莊，容貌+20', effect:{beauty:20}, price: 150},
+  'ginseng':{name:'人參', type:'herb', desc:'大補元氣，體質+50', effect:{health:50}, price: 450},
+};
+
+/* --- BGM 列表 --- */
+const bgmList = [
+  {title:'樂逍遙', src:'"C:\palacegame\music\樂逍遙.mp3.mp3"'},
+  {title:'夜未央', src:'"C:\palacegame\music\夜未央.mp3.mp3"'},
+  {title:'渡月橋', src:'"C:\palacegame\music\渡月橋.mp3.mp3"'}
+];
+
+/* --- 輔助：隨機、呈現、對話 --- */
+function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function recordLog(msg, isEdict = false) {
+  const now = `【${fmtDate()}】 `;
+  const entry = isEdict ? `<span style="color: #ffd700;">${now}${msg}</span>` : now + msg;
+  game.log.unshift(entry);
+  if (game.log.length > 200) game.log.pop();
+  saveGame();
+  render();
+}
+function recordPlayerChronicle(msg) {
+  const now = `【${fmtDate()}】 `;
+  game.player.chronicle.unshift(now + msg);
+  if (game.player.chronicle.length > 200) game.player.chronicle.pop();
+  saveGame();
+}
+function fmtDate() {
+  const y = game.year;
+  const m = game.month;
+  const x = ['上旬', '中旬', '下旬'][game.xun] || '上旬';
+  return `${y}年${m}月${x}`;
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function getSeason() {
+  if (game.month >= 1 && game.month <= 3) return '春季';
+  if (game.month >= 4 && game.month <= 6) return '夏季';
+  if (game.month >= 7 && game.month <= 9) return '秋季';
+  return '冬季';
+}
+function getFavorabilityStage(fav) {
+  if (fav >= 90) return '心腹之交';
+  if (fav >= 80) return '情深義重';
+  if (fav >= 70) return '惺惺相惜';
+  if (fav >= 60) return '相知相惜';
+  if (fav >= 50) return '相談甚歡';
+  if (fav >= 40) return '點頭之交';
+  if (fav >= 30) return '泛泛之交';
+  if (fav >= 20) return '漠然相對';
+  if (fav >= 10) return '疏遠冷淡';
+  return '形同陌路';
+}
+function getMoodStatus(mood) {
+  if (mood > 700) return '心情愉悅';
+  if (mood >= 400) return '心如止水';
+  return '黯然神傷';
+}
+function getRank(prestige) {
+    const sortedRanks = Object.entries(rankMap).sort((a, b) => b[1].prestige - a[1].prestige);
+    for (const [rank, data] of sortedRanks) {
+        if (prestige >= data.prestige) {
+            return rank;
+        }
+    }
+    return '宮女';
+}
+
+
+const dialogues = {
+  general: {
+    '春季': [
+      "春日融融，風拂楊柳，輕舟蕩漾在御河之上，妃子見此美景，不禁心曠神怡。",
+      "聽聞御花園的玉蘭花開了，白玉般的花瓣層疊，清香襲人。妃子不妨前去賞花？",
+      "宮中春意盎然，處處生機。妃子在庭院中見到新芽，心頭也泛起一絲喜悅。",
+    ],
+    '夏季': [
+      "夏日炎炎，蟬聲漸起，妃子在涼亭中品茗，看荷塘月色，亦是一番雅趣。",
+      "今日天熱，最宜尋一處清靜之地避暑。聽聞御花園的千鯉池荷花正盛，清涼無比。",
+      "微風輕拂，池中荷葉田田。妃子坐在窗前，聽著蛙鳴，感受夏夜的靜謐。",
+    ],
+    '秋季': [
+      "秋高氣爽，金風送爽，妃子輕挽衣袖，於園中散步，紅楓黃葉，落英繽紛。",
+      "一陣桂花香襲來，妃子輕嗅，便覺心神寧靜。這秋日美景，讓人不覺沉醉。",
+      "夜色如墨，月光皎皎。妃子在宮中遙望星空，心中一片寧和。",
+    ],
+    '冬季': [
+      "冬日蕭瑟，寒風凜冽，妃子在殿內圍爐烤火，手捧暖茶，亦是閒適。",
+      "窗外雪花紛飛，銀裝素裹。妃子觀雪賞景，心中自有一番寧靜。",
+      "瑞雪兆豐年，聽聞太醫說多吃些溫補之物，可禦寒氣，妃子要多加保重。",
+    ]
+  },
+  emperor: {
+    '初見': [
+      "皇上遠遠見到妃子，微笑頷首：「愛妃今日氣色甚好。」",
+      "皇上踱步而來，語氣溫和：「近來可好？若有煩心事，朕自當為你分憂。」",
+      "皇上見您神色恬靜，輕道：「妃子心性淡然，朕心甚慰。」"
+    ],
+    '熟識': [
+      "皇上見您，便道：「朕心中掛念愛妃，今日得見，心頭一鬆。」",
+      "皇上對您微笑，眼中滿是柔情：「愛妃的才華，深得朕心。」",
+      "皇上拉著您的手，輕聲道：「有愛妃在身邊，朕覺心安。」"
+    ]
+  },
+  npc_general: {
+    '初見': [
+      "微風拂過，輕紗羅裙，輕巧步履間，似有幽香。您與她遙遙一望，彼此微笑頷首。",
+      "她在花園中輕理花枝，見到您，便道：「妃子今日也來賞花？這牡丹開得正豔。」",
+      "她輕聲道：「宮中日子清苦，妃子若有閒暇，可來我宮中坐坐。」"
+    ],
+    '熟識': [
+      "她笑意盈盈，拉著您的手道：「妹妹近日可好？若有空，咱們姐妹可要多聊聊。」",
+      "她輕輕拍了您的肩，語氣溫柔：「有妳在，我這宮中的日子也多了幾分樂趣。」",
+      "她見您來，便知心意，輕道：「姐姐今日來得巧，剛好我這兒做了些糕點，咱們一同嚐嚐。」"
+    ],
+    '親密': [
+      "她見您來，眼底滿是喜悅，拉著您的手不肯放，道：「我的好姐姐，近來可好？若有不順，我必為你出頭。」",
+      "她見您，便道：「我的好妹妹，妳可來了！我正想著妳呢。」她語氣親暱，彷彿多年的知己。",
+      "她與您親密耳語，臉上滿是笑容，道：「妳我姐妹，情深似海，此生有妳相伴，何其有幸。」"
+    ]
+  },
+  taiyi: {
+    '診脈': [
+      "太醫為您診脈後，捻鬚笑道：「娘娘鳳體康健，無甚大礙，只需放寬心境便好。」",
+      "太醫仔細診脈，神色凝重，隨後鬆開眉頭：「娘娘近來思慮過度，致氣血微弱，還需多加休養。」",
+      "太醫為您診脈後，點頭道：「氣血平和，脈象有力，娘娘保養得宜，實乃福澤。」",
+    ]
+  },
+  gongnv: {
+    '問候': [
+      "小宮女見到您，恭敬行禮：「娘娘萬福金安，有何吩咐？」",
+      "小宮女見您前來，有些驚訝：「娘娘怎麼有空來內務府？可是有什麼事？」",
+    ]
+  }
+};
+const bedchamberPool = ['emperor'];
+const concubineNPCs = ['empress', 'huangguifei', 'guifei', 'fei', 'pin', 'guiren', 'changzai', 'daying', 'guanzinu'];
+
+/* --- 幫手：保存 / 載入 --- */
+function saveGame() {
+  localStorage.setItem(GAME_KEY, JSON.stringify(game));
+}
+function loadGame() {
+  const s = localStorage.getItem(GAME_KEY);
+  if (s) {
+    try {
+      game = JSON.parse(s);
+       // Data migration and validation for older save files
+      if (!game.npcs || game.npcs.length === 0) {
+        game.npcs = JSON.parse(JSON.stringify(presetNPCs));
+      }
+      if (!game.children) game.children = [];
+      if (typeof game.setupComplete === 'undefined') game.setupComplete = false;
+      if (!game.usedNames) game.usedNames = [];
+      if (!game.player.chronicle) game.player.chronicle = [];
+      if (typeof game.player.money === 'undefined') game.player.money = 0;
+      if (typeof game.player.lastAllowanceMonth === 'undefined') game.player.lastAllowanceMonth = -1;
+
+      game.npcs.forEach(npc => {
+        if (!npc.chronicle) npc.chronicle = [];
+        if (npc.id !== 'emperor' && typeof npc.favorability === 'undefined') {
+            npc.favorability = rnd(0, 100);
+        }
+        if (npc.category === 'concubine' && typeof npc.favor === 'undefined') {
+            npc.favor = rnd(20, 80);
+        }
+      });
+
+    } catch(e) {
+      console.error("讀取存檔失敗:", e);
+      resetGame(false);
+    }
+  }
+}
+
+/* --- UI 渲染 --- */
+function render() {
+  const p = game.player;
+  document.getElementById('playerName').innerText = p.name || '尚未設定';
+  document.getElementById('attrBeauty').innerText = p.beauty;
+  document.getElementById('attrHealth').innerText = p.health;
+  document.getElementById('attrTalent').innerText = p.talent;
+  document.getElementById('attrMood').innerText = p.mood;
+  document.getElementById('favor').innerText = p.favor;
+  document.getElementById('prestige').innerText = p.prestige;
+  document.getElementById('moneyLabel').innerText = p.money;
+  p.rank = getRank(p.prestige);
+  document.getElementById('rankLabel').innerText = `身分：${p.rank}`;
+
+  document.getElementById('yearLabel').innerText = `${game.year}年 ${game.month}月 ${['上旬','中旬','下旬'][game.xun]}`;
+  document.getElementById('seasonLabel').innerText = getSeason();
+  const timeOfDayMap = {5:'清晨', 4:'午時', 3:'午後', 2:'黃昏', 1:'夜晚', 0:'深夜'};
+  document.getElementById('timeOfDay').innerText = timeOfDayMap[game.ap] || '深夜';
+  document.getElementById('apLabel').innerText = `${game.ap} / ${game.apMax}`;
+  document.getElementById('apBar').style.width = `${(game.ap / game.apMax) * 100}%`;
+
+  document.getElementById('bedchamberBtn').disabled = game.ap > 0;
+
+  showNPCs();
+  showChildren();
+  const logEl = document.getElementById('log');
+  logEl.innerHTML = game.log.slice(0,200).map(l => `<div style="margin-bottom:6px">${l}</div>`).join('');
+
+  const ml = document.getElementById('musicList');
+  if (!ml.hasChildNodes()) {
+      bgmList.forEach((b, i) => {
+        const btn = document.createElement('button');
+        btn.innerText = b.title;
+        btn.style.padding = '6px';
+        btn.style.fontSize = '13px';
+        btn.onclick = () => playBGM(i);
+        ml.appendChild(btn);
+      });
+  }
+}
+
+/* --- 姓名生成 --- */
+function generateUniqueName(namePool) {
+    const availableNames = namePool.filter(n => !game.usedNames.includes(n));
+    if (availableNames.length === 0) {
+        return "無名氏" + rnd(1, 100); // Fallback
+    }
+    const chosenName = availableNames[rnd(0, availableNames.length - 1)];
+    game.usedNames.push(chosenName);
+    return chosenName;
+}
+
+function initializeNewGameData() {
+    game.usedNames = [];
+    game.npcs = JSON.parse(JSON.stringify(presetNPCs)); // Deep copy
+
+    // Assign emperor name
+    const emperor = game.npcs.find(n => n.id === 'emperor');
+    if (emperor) {
+        emperor.name = '皇上·' + generateUniqueName(EMPEROR_NAMES);
+    }
+    // Assign concubine names
+    game.npcs.forEach(npc => {
+        if (npc.category === 'concubine') {
+            npc.name = `${npc.name}·${generateUniqueName(FEMALE_NAMES)}`;
+        }
+    });
+    saveGame();
+}
+
+/* --- 設定彈窗 --- */
+document.getElementById('openProfileEditor').addEventListener('click', openProfileEditor);
+
+function openInitialSetup() {
+    const html = `
+    <h2>初入宮廷，請為小主命名</h2>
+    <p class="small">小主初入宮廷，未來命運如何，皆在您一念之間。請先為自己設定姓名與天賦。</p>
+    <div><label>姓名：</label><input id="inpName" placeholder="請輸入您的閨名"/></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <div style="flex:1"><label>容貌 (0-1000)</label><input id="inpBeauty" type="number" value="500"/></div>
+      <div style="flex:1"><label>體質 (0-1000)</label><input id="inpHealth" type="number" value="500"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <div style="flex:1"><label>才藝 (0-1000)</label><input id="inpTalent" type="number" value="500"/></div>
+      <div style="flex:1"><label>心情 (0-1000)</label><input id="inpMood" type="number" value="500"/></div>
+    </div>
+    <div style="margin-top:8px"><label>寵愛值 (0-100)</label><input id="inpFavor" type="number" value="50"/></div>
+    <div style="margin-top:8px"><label>聲望 (0-10000)</label><input id="inpPrestige" type="number" value="6500"/></div>
+    <div style="margin-top:10px;text-align:right"><button id="saveSetupBtn">開啟宮鬥人生</button></div>
+  `;
+  openModal(html, '', false); // Unclosable modal
+  document.getElementById('saveSetupBtn').onclick = () => savePlayerSettings(true);
+}
+
+function openProfileEditor(){
+  const p = game.player;
+  const html = `
+    <h2>修改妃子資料</h2>
+    <div><label>姓名：</label><input id="inpName" value="${p.name || ''}"/></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <div style="flex:1"><label>容貌 (0-1000)</label><input id="inpBeauty" type="number" value="${p.beauty}"/></div>
+      <div style="flex:1"><label>體質 (0-1000)</label><input id="inpHealth" type="number" value="${p.health}"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <div style="flex:1"><label>才藝 (0-1000)</label><input id="inpTalent" type="number" value="${p.talent}"/></div>
+      <div style="flex:1"><label>心情 (0-1000)</label><input id="inpMood" type="number" value="${p.mood}"/></div>
+    </div>
+    <div style="margin-top:8px"><label>寵愛值 (0-100)</label><input id="inpFavor" type="number" value="${p.favor}"/></div>
+    <div style="margin-top:8px"><label>聲望 (0-10000)</label><input id="inpPrestige" type="number" value="${p.prestige}"/></div>
+    <div style="margin-top:10px;text-align:right"><button id="saveSetupBtn">儲存</button></div>
+  `;
+  openModal(html);
+  document.getElementById('saveSetupBtn').onclick = () => savePlayerSettings(false);
+}
+
+function savePlayerSettings(isInitialSetup) {
+    const n = document.getElementById('inpName').value || '無名妃';
+    game.player.name = n;
+    game.player.beauty = clamp(parseInt(document.getElementById('inpBeauty').value) || 500, 0, 1000);
+    game.player.health = clamp(parseInt(document.getElementById('inpHealth').value) || 500, 0, 1000);
+    game.player.talent = clamp(parseInt(document.getElementById('inpTalent').value) || 500, 0, 1000);
+    game.player.mood = clamp(parseInt(document.getElementById('inpMood').value) || 500, 0, 1000);
+    game.player.favor = clamp(parseInt(document.getElementById('inpFavor').value) || 50, 0, 100);
+    game.player.prestige = clamp(parseInt(document.getElementById('inpPrestige').value) || 6000, 0, 10000);
+    
+    if (isInitialSetup) {
+        game.setupComplete = true;
+        recordLog(`秀女 ${game.player.name} 入宮，冊封為 ${getRank(game.player.prestige)}。`);
+        recordPlayerChronicle(`我已入宮，當前位份為 ${getRank(game.player.prestige)}，往後的人生，便在此深宮中度過了。`);
+    } else {
+        recordLog(`妃子 ${game.player.name} 的資料已更新。`);
+        recordPlayerChronicle(`我的身份資訊已更新。`);
+    }
+    
+    saveGame();
+    render();
+    closeModal();
+}
+
+/* --- Modal --- */
+function openModal(html, btnText = '關閉', closable = true) {
+  const root = document.getElementById('modalRoot');
+  document.getElementById('modalContent').innerHTML = html;
+  const btnGroup = root.querySelector('.modal-btn-group');
+  if (closable) {
+      btnGroup.innerHTML = `<button onclick="closeModal()">${btnText}</button>`;
+      btnGroup.style.display = 'block';
+  } else {
+      btnGroup.innerHTML = '';
+      btnGroup.style.display = 'none';
+  }
+  root.style.display = 'flex';
+}
+function closeModal() { document.getElementById('modalRoot').style.display = 'none'; }
+function openConfirmModal(msg, onConfirm, onCancel = () => {}) {
+  const html = `<h3>提示</h3><p>${msg}</p>`;
+  const modalContent = document.getElementById('modalContent');
+  modalContent.innerHTML = html;
+  
+  const btnGroup = document.getElementById('modalRoot').querySelector('.modal-btn-group');
+  btnGroup.innerHTML = `
+    <button id="confirmBtn" style="margin-right:10px;">確定</button>
+    <button id="cancelBtn">取消</button>
+  `;
+  btnGroup.style.display = 'block';
+
+  document.getElementById('confirmBtn').onclick = () => { onConfirm(); closeModal(); };
+  document.getElementById('cancelBtn').onclick = () => { onCancel(); closeModal(); };
+  document.getElementById('modalRoot').style.display = 'flex';
+}
+
+/* --- 展示 NPC 與子女列表 --- */
+function showNPCs() {
+  const el = document.getElementById('npcList');
+  if (!game.npcs) return;
+  el.innerHTML = '';
+  game.npcs.forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'npc-row';
+    const favorabilityLine = n.category === 'concubine' ? `<div class="small">好感度：${getFavorabilityStage(n.favorability)}</div>` : '';
+    const npcRankDisplay = n.category === 'concubine' ? `<div class="small">位份：${getRank(n.rank)}</div>` : '';
+
+    div.innerHTML = `<div>
+      <div style="font-weight:700">${n.name}</div>
+      <div class="small">${n.residence}</div>
+      ${npcRankDisplay}
+      ${favorabilityLine}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button style="padding:6px;font-size:13px" onclick="visitNPC('${n.id}')">拜訪</button>
+      <button style="padding:6px;font-size:13px" onclick="openNPCProfile('${n.id}')">看簡介</button>
+    </div>`;
+    el.appendChild(div);
+  });
+}
+function showChildren() {
+  const el = document.getElementById('childrenList');
+  el.innerHTML = '';
+  if (game.children.length === 0) {
+    el.innerHTML = `<div class="small" style="padding:6px;">尚無子女。</div>`;
+    return;
+  }
+  game.children.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'child-row';
+    div.innerHTML = `<div style="font-weight:700">${c.name} (${c.gender === '男' ? '皇子' : '公主'})</div>
+      <div class="small">年齡: ${Math.floor(c.age)}歲 · 寵愛值: ${c.favor}</div>`;
+    el.appendChild(div);
+  });
+}
+function openNPCProfile(id) {
+  const npc = game.npcs.find(x => x.id === id);
+  if (!npc) { recordLog('未找到該人物。'); return; }
+  let statusText = getMoodStatus(npc.mood);
+  if (npc.pregnant) statusText += ' · 有孕';
+  const favorabilityText = npc.category === 'concubine' ? `<div><span style="font-weight:700">好感度:</span> ${npc.favorability} (${getFavorabilityStage(npc.favorability)})</div>` : '';
+  const html = `<h3>${npc.name} 簡介</h3>
+    <div class="profile-content">
+      <div><span style="font-weight:700">居所:</span> ${npc.residence}</div>
+      <div><span style="font-weight:700">身分:</span> ${npc.name.includes('太醫') ? '太醫' : npc.name.includes('宮女') ? '宮女' : getRank(npc.rank)}</div>
+      ${favorabilityText}
+      <div><span style="font-weight:700">狀態:</span> ${statusText}</div>
+      <div><span style="font-weight:700">容貌:</span> ${npc.beauty} / <span style="font-weight:700">體質:</span> ${npc.health} / <span style="font-weight:700">才藝:</span> ${npc.talent}</div>
+      <div style="text-align:right;"><button onclick="openNPCChronicles('${npc.id}')">查看紀事</button></div>
+    </div>`;
+  openModal(html);
+}
+function openNPCChronicles(id) {
+  const npc = game.npcs.find(x => x.id === id);
+  if (!npc || !npc.chronicle) {
+    openModal('<h3>紀事</h3><div>尚無記載。</div>');
+    return;
+  }
+  const chronicleHtml = npc.chronicle.map(entry => `<div style="margin-bottom:6px">${entry}</div>`).join('');
+  openModal(`<h3>${npc.name} 紀事</h3><div style="max-height:300px;overflow-y:auto;background:rgba(0,0,0,0.05);padding:8px;border-radius:6px">${chronicleHtml || '尚無記載。'}</div>`);
+}
+function recordChronicle(npc, msg) {
+  npc.chronicle.unshift(`【${fmtDate()}】 ${msg}`);
+  if (npc.chronicle.length > 50) npc.chronicle.pop();
+}
+
+/* --- 訪問 NPC 機制 --- */
+function visitNPC(id) {
+  if (!useAP()) return;
+  const npc = game.npcs.find(x => x.id === id);
+  if (!npc) { recordLog('未找到該人物。'); return; }
+  if (npc.id === 'emperor' || npc.id === 'taihou') {
+    recordLog('面見聖上或太后，需使用特定行動。');
+    game.ap++; // Refund AP
+    return;
+  }
+  
+  if (npc.category === 'service') {
+    if (npc.id === 'taiyi') {
+      openModal(`<h3>拜訪太醫·李診</h3>
+        <p>${dialogues.taiyi.診脈[rnd(0, dialogues.taiyi.診脈.length - 1)]}</p>
+        <div class="modal-btn-group">
+          <button onclick="doPulseDiagnosis('${npc.id}')">請太醫診脈</button>
+          <button onclick="closeModal()">告退</button>
+        </div>`, '', false);
+        recordPlayerChronicle(`拜訪了太醫李診。`);
+    } else if (npc.id === 'gongnv') {
+      const canReceiveAllowance = game.player.lastAllowanceMonth !== game.month;
+      const allowanceBtn = canReceiveAllowance ? `<button onclick="receiveAllowance()">領取本月俸祿</button>` : `<button disabled>本月俸祿已領</button>`;
+      openModal(`<h3>拜訪宮女·小玉</h3>
+        <p>${dialogues.gongnv.問候[rnd(0, dialogues.gongnv.問候.length - 1)]}</p>
+        <div class="modal-btn-group">
+          ${allowanceBtn}
+          <button onclick="closeModal()">告退</button>
+        </div>`, '', false);
+      recordPlayerChronicle(`前往內務府拜訪了宮女小玉。`);
+    }
+    return;
+  }
+
+  const higherRank = npc.rank > game.player.prestige;
+  const rejectChance = higherRank ? (100 - npc.favorability) / 3 : (100 - npc.favorability) / 10;
+  if (Math.random() * 100 < rejectChance) {
+    recordLog(`${npc.name} 稱身體不适，婉拒了您的拜訪。`);
+    recordPlayerChronicle(`拜訪${npc.name}，但她稱病不見。`);
+    return;
+  }
+
+  const initialDialogue = getNPCDialogue('greet', npc.favorability, getSeason());
+  openModal(`<h3>拜訪 ${npc.name}</h3>
+    <div class="small">居所：${npc.residence} · 位份：${getRank(npc.rank)}</div>
+    <div id="npcChatLog" style="margin-top:8px; min-height:80px;"><p><strong>${npc.name}：</strong>${initialDialogue}</p></div>
+    <div class="modal-btn-group">
+        <button onclick="npcAction('${id}','chat')">聊天</button>
+        <button onclick="openInventory(true, '${id}')">贈禮</button>
+        <button onclick="closeModal()">告退</button>
+    </div>`, '', false);
+  recordPlayerChronicle(`前往${npc.residence}拜訪了${npc.name}。`);
+}
+
+
+function doPulseDiagnosis(id) {
+  const npc = game.npcs.find(x => x.id === id);
+  if (!npc) { closeModal(); return; }
+  const healthGain = rnd(10, 30);
+  changePlayer('health', healthGain);
+  recordLog(`太醫為您診脈後，叮囑您多加休息，心緒平和方能體健。體質 +${healthGain}。`);
+  recordPlayerChronicle(`太醫為我診脈，體質增加${healthGain}。`);
+  closeModal();
+}
+
+function receiveAllowance() {
+  const currentMonth = game.month;
+  if (game.player.lastAllowanceMonth === currentMonth) {
+    recordLog('本月份例銀兩已領取。');
+    closeModal();
+    return;
+  }
+  const currentRankInfo = rankMap[getRank(game.player.prestige)];
+  const amount = currentRankInfo ? currentRankInfo.allowance : 0;
+  if (amount > 0) {
+    game.player.money += amount;
+    game.player.lastAllowanceMonth = currentMonth;
+    recordLog(`從內務府領取了本月份例銀兩 ${amount} 兩。`);
+    recordPlayerChronicle(`本月從內務府領取了份例銀兩 ${amount} 兩。`);
+  } else {
+    recordLog('您的位分目前無法領取份例。');
+  }
+  saveGame();
+  render();
+  closeModal();
+}
+
+function npcAction(id, action) {
+  const npc = game.npcs.find(x => x.id === id);
+  if (!npc) return;
+
+  if (action === 'chat') {
+    const chatLogDiv = document.getElementById('npcChatLog');
+    if (!chatLogDiv) { closeModal(); return; }
+
+    const reply = getNPCDialogue('chat', npc.favorability, getSeason());
+    chatLogDiv.innerHTML += `<p style="text-align:right; color:#888;">（你與她閒聊了幾句）</p>`;
+    chatLogDiv.innerHTML += `<p><strong>${npc.name}：</strong>${reply}</p>`;
+    chatLogDiv.scrollTop = chatLogDiv.scrollHeight; // Auto-scroll
+    
+    changePlayer('mood', rnd(5, 12));
+    changePlayer('talent', rnd(0, 3));
+    const favorGain = rnd(2, 5);
+    if (npc.category === 'concubine') {
+        npc.favorability = clamp(npc.favorability + favorGain, 0, 100);
+    }
+    recordPlayerChronicle(`與${npc.name}閒聊，心情與才藝微增，彼此關係更近一步。`);
+  }
+  saveGame();
+  render();
+}
+
+function getNPCDialogue(action, favorability, season) {
+  let stage = '初見';
+  if (favorability >= 50) stage = '熟識';
+  if (favorability >= 80) stage = '親密';
+  
+  const seasonDialogues = dialogues.general[season];
+  const npcDialogues = dialogues.npc_general[stage];
+  
+  // Mix general season dialogues with specific NPC relationship dialogues for more variety
+  const combinedPool = [...npcDialogues, ...seasonDialogues.slice(0, 1)];
+  return combinedPool[rnd(0, combinedPool.length - 1)];
+}
+
+
+/* --- 背包功能 --- */
+function openInventory(forGift=false, targetNpcId=null) {
+  let html = `<h3>背包</h3>`;
+  html += `<div class="inventory">`;
+  const keys = Object.keys(game.inventory);
+  if (keys.length === 0) { html += `<div class="small">背包空空如也。</div>`; }
+  keys.forEach(k => {
+    const qty = game.inventory[k];
+    if (qty <= 0) return;
+    const def = itemDefs[k] || {name:k, desc:''};
+    const actionBtn = forGift ? `<button onclick="useItem('${k}', true, '${targetNpcId}')">贈送</button>` : `<button onclick="useItem('${k}', false)">使用</button>`;
+    html += `<div class="item-row">
+      <div>
+        <div style="font-weight:700">${def.name} × ${qty}</div>
+        <div class="small">${def.desc || ''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${actionBtn}
+        <button onclick="dropItem('${k}')">丟棄</button>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  openModal(html);
+}
+
+function useItem(key, asGift, targetNpcId) {
+  if (!game.inventory[key] || game.inventory[key] <= 0) {
+    openModal('<h3>提示</h3><p>沒有該物品。</p>');
+    return;
+  }
+  const def = itemDefs[key];
+  if (asGift) {
+    const npc = game.npcs.find(x => x.id === targetNpcId);
+    if (!npc) { recordLog('贈送對象錯誤。'); closeModal(); return; }
+    
+    game.inventory[key]--;
+    if (game.inventory[key] <= 0) delete game.inventory[key];
+    
+    const moodGain = def.effect?.mood || 5;
+    const favorGain = def.effect?.favor || 5;
+    changePlayer('mood', moodGain);
+    if (npc.category === 'concubine') {
+      npc.favorability = clamp(npc.favorability + favorGain * 2, 0, 100);
+    }
+    
+    recordLog(`${game.player.name} 贈送 ${def.name} 給 ${npc.name}。她欣然收下，好感度增加了。`);
+    recordPlayerChronicle(`贈送了${def.name}給${npc.name}。`);
+    recordChronicle(npc, `收到來自妃子 ${game.player.name} 的贈禮：${def.name}，心中甚是歡喜。`);
+    closeModal();
+    saveGame();
+    render();
+    return;
+  }
+  
+  game.inventory[key]--;
+  if (game.inventory[key] <= 0) delete game.inventory[key];
+  
+  const eff = def.effect || {};
+  let effectText = [];
+  if (eff.beauty) { changePlayer('beauty', eff.beauty); effectText.push(`容貌+${eff.beauty}`);}
+  if (eff.health) { changePlayer('health', eff.health); effectText.push(`體質+${eff.health}`);}
+  if (eff.talent) { changePlayer('talent', eff.talent); effectText.push(`才藝+${eff.talent}`);}
+  if (eff.mood) { changePlayer('mood', eff.mood); effectText.push(`心情+${eff.mood}`);}
+  if (eff.favor) { changePlayer('favor', eff.favor); effectText.push(`寵愛+${eff.favor}`);}
+
+  recordLog(`使用了 ${def.name}。${effectText.join('，')}。`);
+  recordPlayerChronicle(`使用了道具：${def.name}。`);
+  saveGame();
+  render();
+  closeModal();
+}
+
+function dropItem(k) {
+  openConfirmModal('確定要丟棄這件物品嗎？此操作無法復原。', () => {
+    if (game.inventory[k]) {
+        delete game.inventory[k];
+        saveGame();
+        render();
+        recordLog(`丟棄了物品：${itemDefs[k].name}。`);
+        recordPlayerChronicle(`丟棄了物品：${itemDefs[k].name}。`);
+    }
+  });
+}
+function addItem(key, qty) { game.inventory[key] = (game.inventory[key] || 0) + qty; saveGame(); }
+
+/* --- 每日簽到 --- */
+function dailySign() {
+  const todayKey = new Date().toDateString();
+  if (game.lastSignDate === todayKey) { openModal('<h3>提示</h3><p>小主今日已簽到過，請明日再來。</p>'); return; }
+  const pool = Object.keys(itemDefs);
+  const item = pool[rnd(0, pool.length - 1)];
+  addItem(item, 1);
+  game.lastSignDate = todayKey;
+  saveGame();
+  recordLog(`簽到成功：獲得 ${itemDefs[item].name} ×1`);
+  recordPlayerChronicle(`今日簽到，獲得道具：${itemDefs[item].name}。`);
+  render();
+}
+
+/* --- 行動點使用與時間推進 --- */
+function useAP() {
+  if (game.ap <= 0) { openModal('<h3>提示</h3><p>行動點不足！請點擊「過一旬」以恢復。'); return false; }
+  game.ap -= 1;
+  saveGame(); render();
+  return true;
+}
+function refillAP() { game.ap = game.apMax; }
+
+/* --- 主要行動 --- */
+function doAction(kind) {
+  if (kind === 'shop') {
+    openShopModal(); // Shopping doesn't cost AP
+    return;
+  }
+  if (kind === 'visit') {
+    const options = game.npcs.filter(n => n.id !== 'emperor' && n.id !== 'taihou').map(n => `<option value="${n.id}">${n.name}（${n.residence}）</option>`).join('');
+    openModal(`<h3>拜訪何人？</h3><div><select id="visitTarget">${options}</select></div><div class="modal-btn-group"><button id="visitBtn">前往</button></div>`, '', false);
+    document.getElementById('visitBtn').onclick = () => {
+      closeModal();
+      // Defer visitNPC to allow modal to close first
+      setTimeout(() => visitNPC(document.getElementById('visitTarget').value), 50);
+    };
+    return; // AP is used inside visitNPC
+  }
+
+  if (!useAP()) return;
+
+  switch(kind) {
+    case 'garden':
+      openGardenModal();
+      break;
+    case 'music': {
+      const gain = rnd(8,26);
+      changePlayer('talent', gain);
+      changePlayer('mood', rnd(3,10));
+      recordLog(`妃子於太樂坊勤練琴瑟，琴音嫋嫋，引人沉醉。才藝 +${gain}，心情微增。`);
+      recordPlayerChronicle(`在太樂坊練琴，才藝增加了。`);
+      break;
+    }
+    case 'greetEmperor': {
+      changePlayer('favor', rnd(2,6));
+      changePlayer('mood', rnd(2,8));
+      const emperor = game.npcs.find(n => n.id === 'emperor');
+      recordLog(`妃子前往向${emperor.name}請安，皇上微笑回禮，叮囑保重身體。寵愛值增加。`);
+      recordPlayerChronicle(`向皇上請安，寵愛值增加。`);
+      break;
+    }
+    case 'bedchamber': {
+      if (game.ap > 0) {
+        openModal('<h3>提示</h3><p>夜間休息必須在所有行動點用盡後，才可進行。</p>');
+        game.ap++; // Refund AP
+        return;
+      }
+      recordLog('夜幕降臨，敬事房太監前來傳話...');
+      handleBedchamberNight();
+      recordPlayerChronicle(`夜間休息，等候皇上翻牌。`);
+      break;
+    }
+  }
+  saveGame();
+  render();
+}
+
+function openGardenModal() {
+  const places = ['御花園·上林苑','御花園·千鯉池','御花園·太液池','御花園·玉煙亭'];
+  const placesHtml = places.map(p => `<button onclick="exploreGarden('${p}')" style="display:block;width:100%;margin-bottom:8px">${p}</button>`).join('');
+  openModal(`<h3>閒逛御花園</h3>
+    <p>御花園內百花齊放，惠風和暢，您想去哪裡閒逛？</p>
+    ${placesHtml}`, '離開');
+}
+function exploreGarden(place) {
+  closeModal();
+  const healthGain = rnd(6, 18);
+  const moodGain = rnd(8, 22);
+
+  if (Math.random() < 0.1) {
+    const pool = Object.keys(itemDefs).filter(k => itemDefs[k].type !== 'gift');
+    const item = pool[rnd(0, pool.length - 1)];
+    addItem(item, 1);
+    recordLog(`在 ${place} 閒逛時，您偶然在花叢下拾獲了 ${itemDefs[item].name}。`);
+  }
+  
+  changePlayer('health', healthGain);
+  changePlayer('mood', moodGain);
+  recordLog(`在 ${place} 閒逛，呼吸新鮮空氣，令人心曠神怡。體質 +${healthGain}，心情 +${moodGain}。`);
+  recordPlayerChronicle(`在御花園閒逛，心情和體質都變好了。`);
+  saveGame(); render();
+}
+
+function openShopModal() {
+  let html = `<h3>六尚局</h3><p>銀兩：${game.player.money}</p><div class="inventory">`;
+  const items = Object.keys(itemDefs);
+  items.forEach(key => {
+    const def = itemDefs[key];
+    const canBuy = game.player.money >= def.price;
+    const buyBtn = canBuy ? `<button onclick="buyItem('${key}')">購買 (${def.price} 兩)</button>` : `<button disabled>銀兩不足 (${def.price} 兩)</button>`;
+    html += `<div class="item-row">
+      <div><div style="font-weight:700">${def.name}</div><div class="small">${def.desc}</div></div>
+      <div>${buyBtn}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  openModal(html);
+}
+
+function buyItem(key) {
+  const def = itemDefs[key];
+  if (game.player.money >= def.price) {
+    game.player.money -= def.price;
+    addItem(key, 1);
+    recordLog(`在六尚局購買了 ${def.name}，花費 ${def.price} 兩。`);
+    recordPlayerChronicle(`在六尚局購買了 ${def.name}。`);
+    saveGame(); 
+    // Re-render shop modal to update money and button states
+    openShopModal();
+  } else {
+    openModal('<h3>銀兩不足</h3><p>您的銀兩不足以購買此物品。</p>');
+  }
+}
+
+function handleBedchamberNight() {
+    const emperor = game.npcs.find(n => n.id === 'emperor');
+    const favorThreshold = 100 - game.player.favor;
+    const roll = rnd(1, 100);
+
+    if (roll > favorThreshold) {
+        changePlayer('favor', rnd(5, 12));
+        changePlayer('mood', rnd(10, 25));
+        recordLog(`皇上今夜翻了您的牌子，在您的宮中留宿。聖眷優渥，寵愛大增！`);
+        recordPlayerChronicle(`皇上今夜召我侍寢，寵愛值增加了。`);
+        
+        // Pregnancy chance increases with health
+        const pregnancyChance = 0.15 + (game.player.health / 1000) * 0.2; // Max 35%
+        if (Math.random() < pregnancyChance && !game.player.pregnant) {
+            game.player.pregnant = true;
+            game.player.pregnancyCountdown = rnd(27, 30); // 9-10 months
+            setTimeout(() => {
+                recordLog('恭喜娘娘！太醫診斷出您已有喜，乃是龍嗣！請多加保重鳳體。');
+                recordPlayerChronicle('我懷孕了！定要好好安胎，為皇上誕下健康的皇子或公主。');
+            }, 500);
+        }
+    } else {
+        changePlayer('favor', -rnd(1, 3));
+        recordLog('皇上今夜翻了別宮的牌子，您獨守空閨，一夜無話。');
+        recordPlayerChronicle('皇上今夜未曾召見，獨自入眠。');
+    }
+    // This action leads to the next turn
+    setTimeout(() => advanceTime(1), 1000);
+}
+
+
+function openPlayerChronicle() {
+  const chronicleHtml = game.player.chronicle.map(entry => `<div style="margin-bottom:6px">${entry}</div>`).join('');
+  openModal(`<h3>我的紀事</h3><div id="playerChronicle">${chronicleHtml || '尚無記載。'}</div>`);
+}
+
+/* --- 時間前進與事件判定 --- */
+function advanceTime(xun) {
+  game.xun += xun;
+  if (game.xun >= 3) {
+    game.xun = 0;
+    game.month++;
+    if (game.month > 12) {
+      game.month = 1;
+      game.year++;
+    }
+    recordLog(`時光飛逝，已至 ${game.year}年${game.month}月。`);
+    generateMonthlyNPCChronicles();
+  }
+  
+  updateAllPrestigeAndFavor();
+  refillAP();
+  advanceChildren();
+  advancePregnancy();
+  saveGame();
+  render();
+}
+
+function updateAllPrestigeAndFavor() {
+    const characters = [game.player, ...game.npcs.filter(n => n.category === 'concubine')];
+    
+    characters.forEach(char => {
+        const oldRank = getRank(char.prestige);
+        let prestigeChangePercent = 0;
+
+        if (char.favor >= 75) prestigeChangePercent = 0.01;
+        else if (char.favor >= 40) prestigeChangePercent = 0.005;
+        else prestigeChangePercent = -0.005;
+        
+        const prestigeChange = Math.ceil(char.prestige * prestigeChangePercent);
+        char.prestige = clamp(char.prestige + prestigeChange, 0, 10000);
+        
+        const newRank = getRank(char.prestige);
+
+        if (newRank !== oldRank) {
+            const promotion = rankMap[newRank].prestige > rankMap[oldRank].prestige;
+            const edictTemplates = promotion ? [
+                `奉天承運，皇帝詔曰：${oldRank} ${char.name}，淑慎性成，勤勉柔順，深得朕心。著晉封為${newRank}，欽此。`,
+                `【聖旨】${oldRank} ${char.name}，溫恭素著，德譽脩聞，特晉封爾為${newRank}，以示嘉獎。`
+            ] : [
+                `【聖旨】${oldRank} ${char.name}，行事不謹，言有不遜，有失德儀。著降為${newRank}，閉門思過，欽此。`,
+                `奉天承運，皇帝詔曰：${oldRank} ${char.name}，近來行事頗有差池，朕甚失望。即日起降為${newRank}，望其好自為之。`
+            ];
+            recordLog(edictTemplates[rnd(0, edictTemplates.length - 1)], true);
+            
+            if (char === game.player) {
+                recordPlayerChronicle(`我被${promotion ? '晉升' : '降級'}為${newRank}。`);
+                game.player.rank = newRank;
+            } else {
+                recordChronicle(char, `因威望變化，位份被${promotion ? '晉升' : '降級'}為${newRank}。`);
+            }
+        }
+
+        // Simulate favor fluctuation for NPCs
+        if (char !== game.player) {
+            char.favor = clamp(char.favor + rnd(-3, 3), 0, 100);
+        }
+    });
+}
+
+
+function generateMonthlyNPCChronicles() {
+  const concubineChronicleTemplates = [
+    '最近與姐妹們一同賞花品茶，倒也愜意。',
+    '聽聞宮中有新來的秀女，不知是哪家的千金，能否得皇上青睞。',
+    '身體有些不適，太醫診斷為氣血不調，需多加調理，心緒煩悶。',
+    '在御花園與皇上偶遇，閒聊了幾句家常，心頭一暖。'
+  ];
+  const taihouChronicleTemplates = [
+    '太后召見了幾位誥命夫人入宮敘話，聽她們閒談宮外之事。',
+    '今日在壽康宮禮佛，為國朝與皇上祈福。',
+    '宮中的小貓跑來壽康宮，太后瞧著喜歡，便命人好生照料。',
+  ];
+  
+  game.npcs.forEach(npc => {
+    let msg = '';
+    if (npc.category === 'concubine' && Math.random() < 0.3) {
+        msg = concubineChronicleTemplates[rnd(0, concubineChronicleTemplates.length - 1)];
+    } else if (npc.id === 'taihou' && Math.random() < 0.5) {
+        msg = taihouChronicleTemplates[rnd(0, taihouChronicleTemplates.length - 1)];
+    }
+    if (msg) recordChronicle(npc, msg);
+  });
+}
+
+/* --- 懷孕與生子 --- */
+function advancePregnancy() {
+  if (game.player.pregnant) {
+    game.player.pregnancyCountdown--;
+    if (game.player.pregnancyCountdown <= 0) {
+      const gender = Math.random() < 0.5 ? '男' : '女';
+      const namePool = gender === '男' ? MALE_NAMES : FEMALE_NAMES;
+      const childName = generateUniqueName(namePool);
+      const child = {
+        name: childName,
+        gender: gender,
+        age: 0,
+        favor: 50,
+      };
+      game.children.push(child);
+      game.player.pregnant = false;
+      game.player.pregnancyCountdown = null;
+      changePlayer('prestige', 200);
+      changePlayer('favor', 10);
+      recordLog(`恭喜！您順利誕下一名${gender === '男' ? '皇子' : '公主'}，母子平安！皇上大悅，賞賜豐厚。聲望+200，寵愛+10。`, true);
+      recordPlayerChronicle(`我順利產下一名${gender === '男' ? '皇子' : '公主'}，取名${childName}。`);
+    } else if (game.player.pregnancyCountdown % 3 === 0) { // Log every month
+      recordLog(`您懷有龍嗣，鳳體安康，還有 ${game.player.pregnancyCountdown} 旬即將臨盆。`);
+    }
+  }
+}
+function advanceChildren() {
+  game.children.forEach(c => {
+    c.age += 1/3; // each xun is 1/3 of a month
+  });
+}
+
+/* --- 改變玩家屬性 --- */
+function changePlayer(attr, delta) {
+  if (!game.player) return;
+  const maxValues = { favor: 100, prestige: 10000 };
+  const max = maxValues[attr] || 1000;
+  game.player[attr] = clamp((game.player[attr] || 0) + delta, 0, max);
+  saveGame();
+  render();
+}
+
+/* --- BGM 播放 --- */
+const bgmEl = document.getElementById('bgm');
+let currentBgm = -1;
+function playBGM(index) {
+  currentBgm = index;
+  if (!bgmList[index].src) {
+    recordLog(`播放背景音樂：${bgmList[index].title}（暫無音源）`);
+    return;
+  }
+  bgmEl.src = bgmList[index].src;
+  bgmEl.play().catch(e => console.error("音樂播放失敗:", e));
+}
+document.getElementById('musicToggle').onclick = () => {
+  if (bgmEl.paused) {
+    if(bgmEl.src) {
+        bgmEl.play().catch(e => console.error("音樂播放失敗:", e));
+        recordLog('音樂已播放。');
+    } else {
+        recordLog('請先選擇一首曲目。');
+    }
+  } else {
+    bgmEl.pause();
+    recordLog('音樂已暫停。');
+  }
+};
+
+
+/* --- 遊戲初始化與重置 --- */
+function initGame() {
+  loadGame();
+  if (!game.setupComplete) {
+      initializeNewGameData();
+      openInitialSetup();
+  } else {
+      render();
+      recordLog('歡迎小主回宮。');
+  }
+}
+function resetGame(confirm=true) {
+  const doReset = () => {
+      localStorage.removeItem(GAME_KEY);
+      localStorage.removeItem(SIGN_KEY);
+      // Re-initialize the game state object
+      game = {
+        year: 1, month:1, xun:0,
+        ap: 5, apMax: 5,
+        player:{
+          name:'妃子', beauty:500, health:500, talent:500, mood:500,
+          favor:50, prestige:6000, money:0,
+          pregnant:false, pregnancyCountdown:null,
+          rank: '妃', chronicle: [], lastAllowanceMonth: -1
+        },
+        children:[], inventory:{}, npcs:[], log:[], lastSignDate:null,
+        setupComplete: false, usedNames: []
+      };
+      initGame();
+  };
+
+  if (confirm) {
+    openConfirmModal('確定要重新開始遊戲嗎？這將會刪除所有進度，開啟新的後宮人生。', doReset);
+  } else {
+      doReset();
+  }
+}
+document.addEventListener('DOMContentLoaded', initGame);
+</script>
+</body>
+</html>
